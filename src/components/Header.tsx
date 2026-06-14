@@ -4,7 +4,7 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useApp } from "@/context/AppContext";
-import { ShoppingBag, Heart, Search, User, Shield, Menu, X, Clock, MapPin, ChevronDown, Store, UserCheck } from "lucide-react";
+import { ShoppingBag, Heart, Search, User, Shield, Menu, X, MapPin, ChevronDown, Store, UserCheck } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
 export default function Header() {
@@ -12,25 +12,17 @@ export default function Header() {
   const router = useRouter();
   const { cart, wishlist, currentUser, switchUserRole, searchQuery, setSearchQuery } = useApp();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [searchOpen, setSearchOpen] = useState(false);
-  
-  // Dropdown states for Mega Menu
-  const [activeMegaMenu, setActiveMegaMenu] = useState<"women" | "men" | "accessories" | null>(null);
   const [profileDropdownOpen, setProfileDropdownOpen] = useState(false);
+  const [categorySelect, setCategorySelect] = useState("All Categories");
 
   const cartCount = cart.reduce((acc, item) => acc + item.quantity, 0);
   const wishlistCount = wishlist.length;
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    router.push(`/shop?search=${encodeURIComponent(searchQuery)}`);
-    setSearchOpen(false);
-  };
-
-  const handleQuickSearch = (term: string) => {
-    setSearchQuery(term);
-    router.push(`/shop?search=${encodeURIComponent(term)}`);
-    setSearchOpen(false);
+    if (searchQuery.trim()) {
+      router.push(`/shop?search=${encodeURIComponent(searchQuery.trim())}`);
+    }
   };
 
   const toggleRole = () => {
@@ -46,350 +38,205 @@ export default function Header() {
 
   return (
     <>
-      {/* Dev Mode Banner */}
-      <div className="bg-neutral-900 border-b border-neutral-800 text-[11px] py-1.5 px-4 flex justify-between items-center z-50 sticky top-0">
-        <div className="flex items-center gap-1.5 text-neutral-400">
+      {/* Dev Mode Banner (Kept for testing/role switching) */}
+      <div className="bg-[#111] border-b border-neutral-800 text-[10px] py-1 px-4 flex justify-between items-center z-50 relative">
+        <div className="flex items-center gap-1 text-neutral-400">
           <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-          <span>Oz Hyperlocal Mode</span>
+          <span>Oz Dev Controls</span>
           <span className="text-neutral-600">|</span>
-          <MapPin size={10} className="text-gold" />
-          <span className="text-neutral-300 font-medium">Hyderabad Delivery Active</span>
+          <span className="text-neutral-300 font-medium">Role: {currentUser?.name} ({currentUser?.role})</span>
         </div>
-        <div className="flex items-center gap-4">
-          <span className="text-neutral-400">Logged in as: <strong className="text-white">{currentUser?.name}</strong> ({currentUser?.role})</span>
-          <button
-            onClick={toggleRole}
-            className="flex items-center gap-1 text-gold hover:text-white transition-colors font-medium border border-gold/30 hover:border-white px-2 py-0.5 rounded text-[10px] bg-black/40"
-          >
-            <Shield size={10} />
-            Switch to {currentUser?.role === "Admin" ? "Customer View" : "Admin View"}
-          </button>
-        </div>
+        <button
+          onClick={toggleRole}
+          className="flex items-center gap-1 text-[#e5b842] hover:text-white transition-colors font-medium border border-[#e5b842]/30 hover:border-white px-1.5 py-0.5 rounded text-[9px] bg-black/40"
+        >
+          <Shield size={9} />
+          Switch to {currentUser?.role === "Admin" ? "Customer View" : "Admin View"}
+        </button>
       </div>
 
-      {/* Main Premium Header */}
-      <header className="sticky top-[29px] z-40 w-full glass-panel border-b border-white/5 transition-all">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-20">
-            {/* Logo */}
-            <div className="flex-shrink-0 flex items-center">
-              <Link href="/" className="group flex flex-col items-center">
-                <span className="font-serif text-3xl font-light tracking-[0.25em] text-white group-hover:text-gold transition-colors duration-300">
-                  O<span className="text-gold">Z</span>
-                </span>
-                <span className="text-[7px] tracking-[0.6em] text-neutral-500 uppercase -mt-1 pl-[0.6em]">
-                  HYDERABAD
-                </span>
-              </Link>
+      {/* Main E-commerce Header (Matching Picture) */}
+      <header className="w-full bg-black text-white border-b border-neutral-900 sticky top-0 z-40">
+        
+        {/* ROW 1: Location, Logo, and User Actions */}
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between border-b border-neutral-900">
+          
+          {/* Location Info (Left) */}
+          <div className="hidden md:flex items-center gap-2 text-xs text-neutral-300">
+            <MapPin size={16} className="text-[#e5b842]" />
+            <div className="flex flex-col text-[11px] leading-tight">
+              <span className="text-neutral-500 text-[9px]">Deliver to</span>
+              <span className="font-semibold text-neutral-200">Hyderabad, TS -</span>
             </div>
+          </div>
 
-            {/* Desktop Navigation Links (Pantaloons-inspired Categories) */}
-            <nav className="hidden md:flex space-x-6 text-xs font-light uppercase tracking-[0.25em] h-full items-center select-none">
-              
-              {/* Women's Category with Mega Menu */}
-              <div 
-                className="relative h-full flex items-center cursor-pointer py-4"
-                onMouseEnter={() => setActiveMegaMenu("women")}
-                onMouseLeave={() => setActiveMegaMenu(null)}
-              >
-                <button className={`hover:text-gold transition-colors flex items-center gap-0.5 ${activeMegaMenu === "women" ? "text-gold" : "text-neutral-300"}`}>
-                  <span>Women</span>
-                  <ChevronDown size={11} />
-                </button>
+          {/* Logo (Center) */}
+          <div className="flex-1 md:flex-none flex justify-start md:justify-center">
+            <Link href="/" className="group flex items-center gap-1">
+              <span className="font-serif text-3xl font-light tracking-[0.2em] text-white">
+                O<span className="text-[#e5b842]">z</span>
+              </span>
+            </Link>
+          </div>
 
-                {activeMegaMenu === "women" && (
-                  <div className="absolute top-20 left-0 w-[550px] bg-black border border-neutral-900 p-6 rounded-xl shadow-2xl grid grid-cols-3 gap-6 text-[10px] tracking-wider font-light normal-case text-neutral-400">
-                    <div className="space-y-3">
-                      <p className="text-white font-semibold uppercase text-[10px] tracking-widest border-b border-neutral-900 pb-1.5">Ethnic Wear</p>
-                      <Link href="/shop?category=Ethnic+Wear&gender=Women" className="block hover:text-gold py-0.5">Silk Sarees</Link>
-                      <Link href="/shop?category=Ethnic+Wear&gender=Women" className="block hover:text-gold py-0.5">Raw Silk Lehengas</Link>
-                      <Link href="/shop?category=Ethnic+Wear&gender=Women" className="block hover:text-gold py-0.5">Anarkali Suits</Link>
-                    </div>
-                    <div className="space-y-3">
-                      <p className="text-white font-semibold uppercase text-[10px] tracking-widest border-b border-neutral-900 pb-1.5">Western Wear</p>
-                      <Link href="/shop?category=Women's+Fashion" className="block hover:text-gold py-0.5">Mulberry Silk Slip Gowns</Link>
-                      <Link href="/shop?category=Women's+Fashion" className="block hover:text-gold py-0.5">Crepe Midi Dresses</Link>
-                      <Link href="/shop?category=Women's+Fashion" className="block hover:text-gold py-0.5">Premium Coordinate Sets</Link>
-                    </div>
-                    <div className="space-y-3">
-                      <p className="text-white font-semibold uppercase text-[10px] tracking-widest border-b border-neutral-900 pb-1.5">Footwear</p>
-                      <Link href="/shop?category=Footwear&gender=Women" className="block hover:text-gold py-0.5">Crystal Stiletto Pumps</Link>
-                      <Link href="/shop?category=Footwear&gender=Women" className="block hover:text-gold py-0.5">Embellished Mules</Link>
-                    </div>
-                  </div>
-                )}
-              </div>
-
-              {/* Men's Category with Mega Menu */}
-              <div 
-                className="relative h-full flex items-center cursor-pointer py-4"
-                onMouseEnter={() => setActiveMegaMenu("men")}
-                onMouseLeave={() => setActiveMegaMenu(null)}
-              >
-                <button className={`hover:text-gold transition-colors flex items-center gap-0.5 ${activeMegaMenu === "men" ? "text-gold" : "text-neutral-300"}`}>
-                  <span>Men</span>
-                  <ChevronDown size={11} />
-                </button>
-
-                {activeMegaMenu === "men" && (
-                  <div className="absolute top-20 left-0 w-[550px] bg-black border border-neutral-900 p-6 rounded-xl shadow-2xl grid grid-cols-3 gap-6 text-[10px] tracking-wider font-light normal-case text-neutral-400">
-                    <div className="space-y-3">
-                      <p className="text-white font-semibold uppercase text-[10px] tracking-widest border-b border-neutral-900 pb-1.5">Ethnic Wear</p>
-                      <Link href="/shop?category=Ethnic+Wear&gender=Men" className="block hover:text-gold py-0.5">Banarasi Silk Sherwanis</Link>
-                      <Link href="/shop?category=Ethnic+Wear&gender=Men" className="block hover:text-gold py-0.5">Raw Silk Kurta Sets</Link>
-                      <Link href="/shop?category=Ethnic+Wear&gender=Men" className="block hover:text-gold py-0.5">Bespoke Nehru Jackets</Link>
-                    </div>
-                    <div className="space-y-3">
-                      <p className="text-white font-semibold uppercase text-[10px] tracking-widest border-b border-neutral-900 pb-1.5">Formal Wear</p>
-                      <Link href="/shop?category=Men's+Fashion" className="block hover:text-gold py-0.5">Italian Cotton Oxford Shirts</Link>
-                      <Link href="/shop?category=Men's+Fashion" className="block hover:text-gold py-0.5">Super 120s Wool Blazers</Link>
-                      <Link href="/shop?category=Men's+Fashion" className="block hover:text-gold py-0.5">Tailored Trousers</Link>
-                    </div>
-                    <div className="space-y-3">
-                      <p className="text-white font-semibold uppercase text-[10px] tracking-widest border-b border-neutral-900 pb-1.5">Footwear</p>
-                      <Link href="/shop?category=Footwear&gender=Men" className="block hover:text-gold py-0.5">Calfskin Penny Loafers</Link>
-                      <Link href="/shop?category=Footwear&gender=Men" className="block hover:text-gold py-0.5">Bespoke Leather Oxfords</Link>
-                    </div>
-                  </div>
-                )}
-              </div>
-
-              {/* Accessories Category with Mega Menu */}
-              <div 
-                className="relative h-full flex items-center cursor-pointer py-4"
-                onMouseEnter={() => setActiveMegaMenu("accessories")}
-                onMouseLeave={() => setActiveMegaMenu(null)}
-              >
-                <button className={`hover:text-gold transition-colors flex items-center gap-0.5 ${activeMegaMenu === "accessories" ? "text-gold" : "text-neutral-300"}`}>
-                  <span>Accessories</span>
-                  <ChevronDown size={11} />
-                </button>
-
-                {activeMegaMenu === "accessories" && (
-                  <div className="absolute top-20 left-0 w-[400px] bg-black border border-neutral-900 p-6 rounded-xl shadow-2xl grid grid-cols-2 gap-6 text-[10px] tracking-wider font-light normal-case text-neutral-400">
-                    <div className="space-y-3">
-                      <p className="text-white font-semibold uppercase text-[10px] tracking-widest border-b border-neutral-900 pb-1.5">Lifestyle</p>
-                      <Link href="/shop?category=Accessories" className="block hover:text-gold py-0.5">Gold Watch Collections</Link>
-                      <Link href="/shop?category=Accessories" className="block hover:text-gold py-0.5">Full-grain Leather Belts</Link>
-                    </div>
-                    <div className="space-y-3">
-                      <p className="text-white font-semibold uppercase text-[10px] tracking-widest border-b border-neutral-900 pb-1.5">Occasion Wear</p>
-                      <Link href="/shop?category=Accessories" className="block hover:text-gold py-0.5">Pearl Necklaces</Link>
-                      <Link href="/shop?category=Accessories" className="block hover:text-gold py-0.5">Designer Cufflinks</Link>
-                    </div>
-                  </div>
-                )}
-              </div>
-
-              <Link
-                href="/stores"
-                className={`hover:text-gold transition-colors py-2 ${
-                  pathname === "/stores" ? "text-gold font-medium" : "text-neutral-300"
-                }`}
-              >
-                Boutiques
-              </Link>
-              
-              <Link
-                href="/about"
-                className={`hover:text-gold transition-colors py-2 ${
-                  pathname === "/about" ? "text-gold font-medium" : "text-neutral-300"
-                }`}
-              >
-                Our Story
-              </Link>
-            </nav>
-
-            {/* Quick Panel Dashboard switchers & Action Icons */}
-            <div className="hidden md:flex items-center space-x-5 text-neutral-350 select-none">
-              
-              {/* Search Toggle */}
+          {/* Action Icons (Right) */}
+          <div className="flex items-center space-x-6 text-neutral-300">
+            {/* User Profile / Login */}
+            <div className="relative">
               <button
-                onClick={() => setSearchOpen(!searchOpen)}
-                className="hover:text-gold transition-colors p-1"
-                aria-label="Toggle search"
+                onClick={() => setProfileDropdownOpen(!profileDropdownOpen)}
+                className="hover:text-[#e5b842] transition-colors flex flex-col items-center text-center group"
               >
-                <Search size={17} strokeWidth={1.5} />
+                <User size={20} strokeWidth={1.5} />
+                <span className="text-[10px] mt-0.5 tracking-wider font-light">Login / Signup</span>
               </button>
 
-              {/* Wishlist */}
-              <Link href="/wishlist" className="hover:text-gold transition-colors p-1 relative" aria-label="Wishlist">
-                <Heart size={17} strokeWidth={1.5} />
-                {wishlistCount > 0 && (
-                  <span className="absolute -top-1 -right-1 bg-gold text-black font-semibold text-[8px] w-4.5 h-4.5 rounded-full flex items-center justify-center">
-                    {wishlistCount}
-                  </span>
+              <AnimatePresence>
+                {profileDropdownOpen && (
+                  <motion.div
+                    initial={{ opacity: 0, y: 5 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: 5 }}
+                    className="absolute right-0 mt-3 w-48 bg-neutral-950 border border-neutral-900 rounded-xl overflow-hidden shadow-2xl z-50 text-[10px] uppercase tracking-wider font-light"
+                    onMouseLeave={() => setProfileDropdownOpen(false)}
+                  >
+                    <Link href="/dashboard" className="flex items-center gap-2 px-4 py-3 hover:bg-neutral-900 hover:text-[#e5b842] text-neutral-300 border-b border-neutral-900/50">
+                      <UserCheck size={12} className="text-[#e5b842]" />
+                      <span>User Dashboard</span>
+                    </Link>
+                    <Link href="/store-dashboard" className="flex items-center gap-2 px-4 py-3 hover:bg-neutral-900 hover:text-[#e5b842] text-neutral-300 border-b border-neutral-900/50">
+                      <Store size={12} className="text-[#e5b842]" />
+                      <span>Boutique Owner</span>
+                    </Link>
+                    {currentUser?.role === "Admin" && (
+                      <Link href="/admin" className="flex items-center gap-2 px-4 py-3 hover:bg-neutral-900 hover:text-[#e5b842] text-[#e5b842] border-b border-neutral-900/50">
+                        <Shield size={12} />
+                        <span>Admin Control</span>
+                      </Link>
+                    )}
+                  </motion.div>
                 )}
-              </Link>
+              </AnimatePresence>
+            </div>
 
-              {/* Cart */}
-              <Link href="/cart" className="hover:text-gold transition-colors p-1 relative" aria-label="Cart">
-                <ShoppingBag size={17} strokeWidth={1.5} />
-                {cartCount > 0 && (
-                  <span className="absolute -top-1 -right-1 bg-white text-black font-bold text-[8px] w-4.5 h-4.5 rounded-full flex items-center justify-center">
-                    {cartCount}
-                  </span>
-                )}
-              </Link>
+            {/* Wishlist */}
+            <Link href="/wishlist" className="hover:text-[#e5b842] transition-colors flex flex-col items-center group relative">
+              <Heart size={20} strokeWidth={1.5} />
+              <span className="text-[10px] mt-0.5 tracking-wider font-light">Wishlist</span>
+              {wishlistCount > 0 && (
+                <span className="absolute -top-1.5 right-1 bg-[#e5b842] text-black font-bold text-[8px] w-4 h-4 rounded-full flex items-center justify-center">
+                  {wishlistCount}
+                </span>
+              )}
+            </Link>
 
-              {/* Panels Switcher Profile Dropdown */}
+            {/* Cart */}
+            <Link href="/cart" className="hover:text-[#e5b842] transition-colors flex flex-col items-center group relative">
               <div className="relative">
-                <button
-                  onClick={() => setProfileDropdownOpen(!profileDropdownOpen)}
-                  onBlur={() => setTimeout(() => setProfileDropdownOpen(false), 250)}
-                  className="hover:text-gold transition-colors p-1 flex items-center gap-0.5"
-                >
-                  <User size={17} strokeWidth={1.5} />
-                  <ChevronDown size={10} />
-                </button>
-
-                <AnimatePresence>
-                  {profileDropdownOpen && (
-                    <motion.div
-                      initial={{ opacity: 0, y: 5 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: 5 }}
-                      className="absolute right-0 mt-3 w-48 bg-black border border-neutral-900 rounded-xl overflow-hidden shadow-2xl z-50 text-[10px] uppercase tracking-wider font-light"
-                    >
-                      <Link href="/dashboard" className="flex items-center gap-2 px-4 py-3 hover:bg-neutral-950 hover:text-gold text-neutral-300 border-b border-neutral-900/50">
-                        <UserCheck size={12} className="text-gold" />
-                        <span>User Dashboard</span>
-                      </Link>
-                      <Link href="/store-dashboard" className="flex items-center gap-2 px-4 py-3 hover:bg-neutral-950 hover:text-gold text-neutral-300 border-b border-neutral-900/50">
-                        <Store size={12} className="text-gold" />
-                        <span>Boutique Owner</span>
-                      </Link>
-                      {currentUser?.role === "Admin" && (
-                        <Link href="/admin" className="flex items-center gap-2 px-4 py-3 hover:bg-neutral-950 hover:text-gold text-gold border-b border-neutral-900/50">
-                          <Shield size={12} />
-                          <span>Admin Control</span>
-                        </Link>
-                      )}
-                      <div className="px-4 py-2 bg-neutral-950 text-[8px] text-neutral-600 tracking-normal normal-case">
-                        Role: {currentUser?.role}
-                      </div>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
+                <ShoppingBag size={20} strokeWidth={1.5} />
+                <span className="absolute -top-1.5 -right-1.5 bg-[#e5b842] text-black font-bold text-[9px] w-4.5 h-4.5 rounded-full flex items-center justify-center">
+                  {cartCount}
+                </span>
               </div>
+              <span className="text-[10px] mt-0.5 tracking-wider font-light">Cart</span>
+            </Link>
 
-              {/* Express same day delivery indicator */}
-              <div className="flex items-center gap-1.5 text-[9px] text-neutral-400 border border-neutral-850 bg-neutral-900/40 px-2.5 py-1.5 rounded-full">
-                <Clock size={11} className="text-gold" />
-                <span>3-Hr Delivery</span>
-              </div>
-            </div>
-
-            {/* Mobile Menu Actions */}
-            <div className="md:hidden flex items-center space-x-3.5">
-              <button
-                onClick={() => setSearchOpen(!searchOpen)}
-                className="text-neutral-300 hover:text-gold p-1"
-              >
-                <Search size={18} strokeWidth={1.5} />
-              </button>
-
-              <Link href="/cart" className="text-neutral-300 hover:text-gold p-1 relative">
-                <ShoppingBag size={18} strokeWidth={1.5} />
-                {cartCount > 0 && (
-                  <span className="absolute -top-1 -right-1 bg-white text-black font-bold text-[8px] w-4.5 h-4.5 rounded-full flex items-center justify-center">
-                    {cartCount}
-                  </span>
-                )}
-              </Link>
-
-              <button
-                onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                className="text-neutral-300 hover:text-gold p-1"
-              >
-                {mobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
-              </button>
-            </div>
+            {/* Mobile Menu Button */}
+            <button
+              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+              className="md:hidden text-neutral-300 hover:text-[#e5b842] p-1"
+            >
+              {mobileMenuOpen ? <X size={22} /> : <Menu size={22} />}
+            </button>
           </div>
         </div>
 
-        {/* Global Search Overlay Dropdown */}
-        <AnimatePresence>
-          {searchOpen && (
-            <motion.div
-              initial={{ opacity: 0, y: -10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -10 }}
-              transition={{ duration: 0.2 }}
-              className="absolute top-20 left-0 w-full bg-black/95 border-b border-neutral-800 py-6 px-4 md:px-8 z-30"
-            >
-              <form onSubmit={handleSearchSubmit} className="max-w-3xl mx-auto flex items-center border border-neutral-700 bg-neutral-900 rounded-full overflow-hidden px-4">
-                <Search size={18} className="text-neutral-400" />
-                <input
-                  type="text"
-                  placeholder="Search sarees, loafers, boutiques, or designs in Hyderabad..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full bg-transparent border-0 text-white placeholder-neutral-500 text-xs sm:text-sm focus:outline-none focus:ring-0 py-3.5 px-3"
-                  autoFocus
-                />
-                <button
-                  type="submit"
-                  className="bg-gold hover:bg-gold-hover text-black text-xs font-semibold px-5 py-2.5 rounded-full my-1 transition-colors uppercase tracking-wider"
-                >
-                  Search
-                </button>
-              </form>
-              <div className="max-w-3xl mx-auto flex flex-wrap gap-3 mt-4 text-[10px] uppercase tracking-wider text-neutral-500 justify-center">
-                <span>Trending Searches:</span>
-                <button onClick={() => handleQuickSearch("Lehenga")} className="hover:text-gold">Lehenga</button>
-                <button onClick={() => handleQuickSearch("Silk")} className="hover:text-gold">Pure Silk</button>
-                <button onClick={() => handleQuickSearch("Penny Loafers")} className="hover:text-gold">Loafers</button>
-                <button onClick={() => handleQuickSearch("Zari")} className="hover:text-gold">Zari Couture</button>
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
+        {/* ROW 2: Search Bar Row (Centered on desktop) */}
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 hidden md:block">
+          <form onSubmit={handleSearchSubmit} className="max-w-3xl mx-auto flex items-center bg-white rounded-md overflow-hidden shadow-md">
+            {/* Category Select inside search */}
+            <div className="relative flex items-center pl-4 border-r border-neutral-200">
+              <select 
+                value={categorySelect}
+                onChange={(e) => setCategorySelect(e.target.value)}
+                className="bg-transparent border-0 text-xs text-neutral-600 focus:outline-none focus:ring-0 py-2.5 pr-8 pl-1 font-light cursor-pointer appearance-none"
+              >
+                <option>All Categories</option>
+                <option>Men</option>
+                <option>Women</option>
+                <option>Kids</option>
+                <option>Ethnic Wear</option>
+                <option>Footwear</option>
+                <option>Accessories</option>
+              </select>
+              <ChevronDown size={12} className="absolute right-3.5 text-neutral-400 pointer-events-none" />
+            </div>
 
-        {/* Mobile Menu Panel */}
+            {/* Input Search */}
+            <input
+              type="text"
+              placeholder="Search for products, brands and more..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="w-full bg-transparent border-0 text-neutral-800 placeholder-neutral-400 text-xs focus:outline-none focus:ring-0 py-2 px-4 font-light"
+            />
+
+            {/* Gold Search Button */}
+            <button 
+              type="submit" 
+              className="bg-[#e5b842] hover:bg-[#cfa53b] text-neutral-900 px-6 py-3 transition-colors flex items-center justify-center"
+            >
+              <Search size={16} strokeWidth={2.5} />
+            </button>
+          </form>
+        </div>
+
+        {/* ROW 3: Sub Navigation Links */}
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 border-t border-neutral-900 hidden md:block">
+          <nav className="flex items-center justify-center space-x-8 py-2.5 text-[11px] font-normal uppercase tracking-wider text-neutral-300">
+            <Link href="/shop?gender=Men" className="hover:text-[#e5b842] transition-colors">Men</Link>
+            <Link href="/shop?gender=Women" className="hover:text-[#e5b842] transition-colors">Women</Link>
+            <Link href="/shop?category=Kids+Fashion" className="hover:text-[#e5b842] transition-colors">Kids</Link>
+            <Link href="/shop?category=Ethnic+Wear" className="hover:text-[#e5b842] transition-colors">Ethnic Wear</Link>
+            <Link href="/shop?category=Footwear" className="hover:text-[#e5b842] transition-colors">Footwear</Link>
+            <Link href="/shop?category=Accessories" className="hover:text-[#e5b842] transition-colors">Accessories</Link>
+            <Link href="/shop?filter=newArrival" className="hover:text-[#e5b842] transition-colors">New Arrivals</Link>
+            <Link href="/stores" className="hover:text-[#e5b842] transition-colors">Brands</Link>
+            <Link href="/shop?filter=discount" className="hover:text-[#e5b842] transition-colors">Offers</Link>
+          </nav>
+        </div>
+
+        {/* Mobile Search & Menu Overlay */}
         <AnimatePresence>
           {mobileMenuOpen && (
             <motion.div
               initial={{ opacity: 0, height: 0 }}
               animate={{ opacity: 1, height: "auto" }}
               exit={{ opacity: 0, height: 0 }}
-              transition={{ duration: 0.3 }}
-              className="md:hidden border-t border-neutral-900 bg-black/98 overflow-hidden"
+              className="md:hidden border-t border-neutral-900 bg-neutral-950 px-4 py-4 space-y-4"
             >
-              <div className="px-4 pt-4 pb-6 space-y-4 text-xs font-light uppercase tracking-widest text-neutral-300">
-                <Link href="/shop" onClick={() => setMobileMenuOpen(false)} className="block py-2 border-b border-neutral-900 hover:text-gold">
-                  New Arrivals
-                </Link>
-                <Link href="/shop?category=Women's+Fashion" onClick={() => setMobileMenuOpen(false)} className="block py-2 border-b border-neutral-900 hover:text-gold">
-                  Women's Wear
-                </Link>
-                <Link href="/shop?category=Men's+Fashion" onClick={() => setMobileMenuOpen(false)} className="block py-2 border-b border-neutral-900 hover:text-gold">
-                  Men's Wear
-                </Link>
-                <Link href="/shop?category=Ethnic+Wear" onClick={() => setMobileMenuOpen(false)} className="block py-2 border-b border-neutral-900 hover:text-gold">
-                  Ethnic Wear
-                </Link>
-                <Link href="/stores" onClick={() => setMobileMenuOpen(false)} className="block py-2 border-b border-neutral-900 hover:text-gold">
-                  Boutiques
-                </Link>
-                
-                <div className="pt-4 border-t border-neutral-900 grid grid-cols-2 gap-3 text-center text-[10px] font-bold">
-                  <Link href="/dashboard" onClick={() => setMobileMenuOpen(false)} className="bg-neutral-900 hover:bg-neutral-800 text-white py-2.5 rounded-lg border border-neutral-800 flex items-center justify-center gap-1">
-                    <User size={12} className="text-gold" />
-                    <span>Customer</span>
-                  </Link>
-                  <Link href="/store-dashboard" onClick={() => setMobileMenuOpen(false)} className="bg-neutral-900 hover:bg-neutral-800 text-white py-2.5 rounded-lg border border-neutral-800 flex items-center justify-center gap-1">
-                    <Store size={12} className="text-gold" />
-                    <span>Shop Owner</span>
-                  </Link>
-                  {currentUser?.role === "Admin" && (
-                    <Link href="/admin" onClick={() => setMobileMenuOpen(false)} className="col-span-2 bg-neutral-950 border border-gold/30 hover:border-white text-gold py-2.5 rounded-lg flex items-center justify-center gap-1">
-                      <Shield size={12} />
-                      <span>Admin Dashboard</span>
-                    </Link>
-                  )}
-                </div>
-              </div>
+              <form onSubmit={handleSearchSubmit} className="flex items-center bg-white rounded-md overflow-hidden">
+                <input
+                  type="text"
+                  placeholder="Search for products..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="w-full bg-transparent border-0 text-neutral-800 placeholder-neutral-400 text-xs py-2 px-3 focus:outline-none"
+                />
+                <button type="submit" className="bg-[#e5b842] text-neutral-900 px-4 py-2">
+                  <Search size={14} />
+                </button>
+              </form>
+
+              <nav className="flex flex-col space-y-2.5 text-xs uppercase tracking-widest text-neutral-300">
+                <Link href="/shop?gender=Men" onClick={() => setMobileMenuOpen(false)} className="py-1.5 border-b border-neutral-900">Men</Link>
+                <Link href="/shop?gender=Women" onClick={() => setMobileMenuOpen(false)} className="py-1.5 border-b border-neutral-900">Women</Link>
+                <Link href="/shop?category=Kids+Fashion" onClick={() => setMobileMenuOpen(false)} className="py-1.5 border-b border-neutral-900">Kids</Link>
+                <Link href="/shop?category=Ethnic+Wear" onClick={() => setMobileMenuOpen(false)} className="py-1.5 border-b border-neutral-900">Ethnic Wear</Link>
+                <Link href="/shop?category=Footwear" onClick={() => setMobileMenuOpen(false)} className="py-1.5 border-b border-neutral-900">Footwear</Link>
+                <Link href="/shop?category=Accessories" onClick={() => setMobileMenuOpen(false)} className="py-1.5 border-b border-neutral-900">Accessories</Link>
+                <Link href="/shop?filter=newArrival" onClick={() => setMobileMenuOpen(false)} className="py-1.5 border-b border-neutral-900">New Arrivals</Link>
+              </nav>
             </motion.div>
           )}
         </AnimatePresence>
